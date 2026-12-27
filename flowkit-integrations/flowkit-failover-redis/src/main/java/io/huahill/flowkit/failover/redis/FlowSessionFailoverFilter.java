@@ -10,22 +10,14 @@ import io.huahill.flowkit.flow.web.PublicPathPrefixFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletOutputStream;
-import jakarta.servlet.WriteListener;
 import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpServletResponseWrapper;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionBindingEvent;
 import jakarta.servlet.http.HttpSessionBindingListener;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
@@ -141,10 +133,9 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             return;
         }
 
-        var responseWrapper = new BufferingResponseWrapper(response);
         var requestWrapper = new FencedSessionRequestWrapper(
                 request,
-                responseWrapper,
+                response,
                 resolveServletContext(request),
                 scope,
                 targetSessionId,
@@ -153,10 +144,10 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
 
         boolean finishedNormally = false;
         try {
-            filterChain.doFilter(requestWrapper, responseWrapper);
+            filterChain.doFilter(requestWrapper, response);
             finishedNormally = true;
         } finally {
-            commitAndRelease(lease, scope, loadResult, requestWrapper, responseWrapper, response, finishedNormally);
+            commitAndRelease(lease, scope, loadResult, requestWrapper, response, finishedNormally);
         }
     }
 
@@ -174,8 +165,7 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
                                   SessionScope scope,
                                   LoadResult loadResult,
                                   FencedSessionRequestWrapper requestWrapper,
-                                  BufferingResponseWrapper responseWrapper,
-                                  HttpServletResponse rawResponse,
+                                  HttpServletResponse response,
                                   boolean finishedNormally) throws IOException {
         try {
             FencedRedisHttpSession activeSession = requestWrapper.activeSession();
@@ -185,18 +175,14 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             }
             if (activeSession != null && activeSession.isInvalidated()) {
                 repository.deleteAndRelease(lease);
-                expireSessionCookie(requestWrapper, responseWrapper, scope);
-                responseWrapper.copyBodyToResponse();
+                requestWrapper.expireSessionCookieIfNeeded();
                 return;
             }
             if (activeSession != null) {
                 boolean saved = repository.saveAndRelease(lease, activeSession.snapshot());
                 if (!saved) {
-                    responseWrapper.resetBuffer();
-                    writeServiceUnavailable(rawResponse);
-                    return;
+                    writeServiceUnavailable(response);
                 }
-                responseWrapper.copyBodyToResponse();
                 return;
             }
             if (loadResult.status() == LoadStatus.INCOMPATIBLE) {
@@ -204,11 +190,9 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             } else {
                 repository.releaseOnly(lease);
             }
-            responseWrapper.copyBodyToResponse();
         } catch (SessionStoreUnavailableException unavailable) {
             LOG.warn("Failed to commit session {} to Redis: {}", lease.sessionId(), unavailable.getMessage());
-            responseWrapper.resetBuffer();
-            writeServiceUnavailable(rawResponse);
+            writeServiceUnavailable(response);
         } catch (IOException serializationFailure) {
             LOG.error("Failed to serialize session {} for failover", lease.sessionId(), serializationFailure);
             try {
@@ -216,8 +200,7 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             } catch (RuntimeException ignored) {
                 // Best-effort lease release on serialization failure.
             }
-            responseWrapper.resetBuffer();
-            writeServiceUnavailable(rawResponse);
+            writeServiceUnavailable(response);
         }
     }
 
@@ -280,6 +263,7 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
         private final int maxInactiveSeconds;
         private FencedRedisHttpSession session;
         private boolean cookieWritten;
+        private boolean cookieExpired;
 
         FencedSessionRequestWrapper(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -295,7 +279,8 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             this.leasedSessionId = leasedSessionId;
             this.maxInactiveSeconds = maxInactiveSeconds;
             if (loadResult.status() == LoadStatus.LOADED) {
-                this.session = FencedRedisHttpSession.restored(servletContext, loadResult.snapshot());
+                this.session = FencedRedisHttpSession.restored(
+                        servletContext, loadResult.snapshot(), this::onSessionInvalidated);
             }
         }
 
@@ -311,7 +296,8 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             if (!create || !scope.allowCreate()) {
                 return null;
             }
-            session = FencedRedisHttpSession.fresh(servletContext, leasedSessionId, maxInactiveSeconds);
+            session = FencedRedisHttpSession.fresh(
+                    servletContext, leasedSessionId, maxInactiveSeconds, this::onSessionInvalidated);
             writeSessionCookieIfNeeded();
             return session;
         }
@@ -342,11 +328,25 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             return leasedSessionId;
         }
 
+        private void onSessionInvalidated() {
+            cookieWritten = false;
+            expireSessionCookieIfNeeded();
+        }
+
+        void expireSessionCookieIfNeeded() {
+            if (cookieExpired || response.isCommitted()) {
+                return;
+            }
+            cookieExpired = true;
+            expireSessionCookie(this, response, scope);
+        }
+
         private void writeSessionCookieIfNeeded() {
-            if (cookieWritten) {
+            if (cookieWritten || response.isCommitted()) {
                 return;
             }
             cookieWritten = true;
+            cookieExpired = false;
             String header = scope.cookieName() + "=" + leasedSessionId
                     + "; Path=" + scope.cookiePath() + "; HttpOnly";
             if (isSecure()) {
@@ -362,6 +362,7 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
         private final long creationTime;
         private final boolean newlyCreated;
         private final Map<String, Object> attributes;
+        private final Runnable onInvalidate;
         private volatile long lastAccessedTime;
         private volatile int maxInactiveInterval;
         private volatile boolean invalidated;
@@ -372,7 +373,8 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
                                        long lastAccessedTime,
                                        int maxInactiveInterval,
                                        boolean newlyCreated,
-                                       Map<String, Object> attributes) {
+                                       Map<String, Object> attributes,
+                                       Runnable onInvalidate) {
             this.servletContext = servletContext;
             this.id = id;
             this.creationTime = creationTime;
@@ -380,14 +382,21 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             this.maxInactiveInterval = maxInactiveInterval;
             this.newlyCreated = newlyCreated;
             this.attributes = Collections.synchronizedMap(new LinkedHashMap<>(attributes));
+            this.onInvalidate = onInvalidate;
         }
 
-        static FencedRedisHttpSession fresh(ServletContext servletContext, String id, int maxInactiveSeconds) {
+        static FencedRedisHttpSession fresh(ServletContext servletContext,
+                                            String id,
+                                            int maxInactiveSeconds,
+                                            Runnable onInvalidate) {
             long now = System.currentTimeMillis();
-            return new FencedRedisHttpSession(servletContext, id, now, now, maxInactiveSeconds, true, Map.of());
+            return new FencedRedisHttpSession(
+                    servletContext, id, now, now, maxInactiveSeconds, true, Map.of(), onInvalidate);
         }
 
-        static FencedRedisHttpSession restored(ServletContext servletContext, SessionSnapshot snapshot) {
+        static FencedRedisHttpSession restored(ServletContext servletContext,
+                                               SessionSnapshot snapshot,
+                                               Runnable onInvalidate) {
             return new FencedRedisHttpSession(
                     servletContext,
                     snapshot.id(),
@@ -395,7 +404,8 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
                     System.currentTimeMillis(),
                     snapshot.maxInactiveIntervalSeconds(),
                     false,
-                    snapshot.attributes());
+                    snapshot.attributes(),
+                    onInvalidate);
         }
 
         boolean isInvalidated() {
@@ -495,6 +505,9 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
                     listener.valueUnbound(new HttpSessionBindingEvent(this, entry.getKey(), entry.getValue()));
                 }
             }
+            if (onInvalidate != null) {
+                onInvalidate.run();
+            }
         }
 
         @Override
@@ -507,113 +520,6 @@ public final class FlowSessionFailoverFilter extends HttpFilter {
             if (invalidated) {
                 throw new IllegalStateException("Session already invalidated: " + id);
             }
-        }
-    }
-
-    private static final class BufferingResponseWrapper extends HttpServletResponseWrapper {
-        private final ByteArrayOutputStream buffer = new ByteArrayOutputStream(1024);
-        private ServletOutputStream outputStream;
-        private PrintWriter writer;
-        private Integer contentLength;
-
-        BufferingResponseWrapper(HttpServletResponse response) {
-            super(response);
-        }
-
-        @Override
-        public ServletOutputStream getOutputStream() {
-            if (writer != null) {
-                throw new IllegalStateException("getWriter() has already been called for this response");
-            }
-            if (outputStream == null) {
-                outputStream = new ServletOutputStream() {
-                    @Override
-                    public boolean isReady() {
-                        return true;
-                    }
-
-                    @Override
-                    public void setWriteListener(WriteListener writeListener) {
-                        // Synchronous buffered stream.
-                    }
-
-                    @Override
-                    public void write(int b) {
-                        buffer.write(b);
-                    }
-
-                    @Override
-                    public void write(byte[] b, int off, int len) {
-                        buffer.write(b, off, len);
-                    }
-                };
-            }
-            return outputStream;
-        }
-
-        @Override
-        public PrintWriter getWriter() {
-            if (outputStream != null) {
-                throw new IllegalStateException("getOutputStream() has already been called for this response");
-            }
-            if (writer == null) {
-                String encoding = getCharacterEncoding();
-                Charset charset = (encoding == null || encoding.isBlank())
-                        ? StandardCharsets.ISO_8859_1
-                        : Charset.forName(encoding);
-                writer = new PrintWriter(new OutputStreamWriter(buffer, charset));
-            }
-            return writer;
-        }
-
-        @Override
-        public void flushBuffer() {
-            if (writer != null) {
-                writer.flush();
-            }
-        }
-
-        @Override
-        public void resetBuffer() {
-            if (writer != null) {
-                writer.flush();
-            }
-            buffer.reset();
-        }
-
-        @Override
-        public void reset() {
-            super.reset();
-            resetBuffer();
-            contentLength = null;
-        }
-
-        @Override
-        public void setContentLength(int len) {
-            this.contentLength = len;
-        }
-
-        @Override
-        public void setContentLengthLong(long len) {
-            if (len <= Integer.MAX_VALUE) {
-                this.contentLength = (int) len;
-            }
-        }
-
-        void copyBodyToResponse() throws IOException {
-            if (writer != null) {
-                writer.flush();
-            }
-            byte[] body = buffer.toByteArray();
-            if (body.length > 0) {
-                HttpServletResponse raw = (HttpServletResponse) getResponse();
-                if (!raw.isCommitted()) {
-                    raw.setContentLength(contentLength != null ? contentLength : body.length);
-                }
-                raw.getOutputStream().write(body);
-                raw.getOutputStream().flush();
-            }
-            buffer.reset();
         }
     }
 }
