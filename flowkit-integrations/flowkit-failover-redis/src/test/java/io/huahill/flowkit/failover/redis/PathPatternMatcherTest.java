@@ -13,9 +13,9 @@ class PathPatternMatcherTest {
         assertThat(PathPatternMatcher.match("/admin/**", "/admin")).isTrue();
         assertThat(PathPatternMatcher.match("/admin/**", "/admin/")).isTrue();
         assertThat(PathPatternMatcher.match("/admin/**", "/admin/users/123")).isTrue();
-        assertThat(PathPatternMatcher.match("/admin/projects/*/environments", "/admin/projects/47341/environments")).isTrue();
-        assertThat(PathPatternMatcher.match("/admin/projects/*/environments", "/admin/projects/47341/environments/")).isFalse();
-        assertThat(PathPatternMatcher.match("/admin/projects/*/environments", "/admin/projects/47341/a/environments")).isFalse();
+        assertThat(PathPatternMatcher.match("/admin/projects/*/environments", "/admin/projects/1001/environments")).isTrue();
+        assertThat(PathPatternMatcher.match("/admin/projects/*/environments", "/admin/projects/1001/environments/")).isFalse();
+        assertThat(PathPatternMatcher.match("/admin/projects/*/environments", "/admin/projects/1001/a/environments")).isFalse();
         assertThat(PathPatternMatcher.match("/api/v?/items", "/api/v1/items")).isTrue();
         assertThat(PathPatternMatcher.match("/api/v?/items", "/api/v12/items")).isFalse();
         assertThat(PathPatternMatcher.match("/a/**/b", "/a/b")).isTrue();
@@ -25,11 +25,11 @@ class PathPatternMatcherTest {
 
     @Test
     void ordersMoreSpecificPatternsAheadOfBroaderWildcards() {
-        String path = "/admin/projects/47341/environments";
+        String path = "/admin/projects/1001/environments";
         assertThat(PathPatternMatcher.compareSpecificity(
                 path, "/admin/projects/*/environments", "/admin/**")).isNegative();
         assertThat(PathPatternMatcher.compareSpecificity(
-                path, "/admin/projects/47341/environments", "/admin/projects/*/environments")).isNegative();
+                path, "/admin/projects/1001/environments", "/admin/projects/*/environments")).isNegative();
         assertThat(PathPatternMatcher.compareSpecificity(
                 path, "/admin/**", "/**")).isNegative();
     }

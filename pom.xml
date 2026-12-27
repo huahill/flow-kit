@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <name>FlowKit</name>
-    <description>Unified Vaadin Flow suite for Spring Boot with a shared lightweight runtime, opt-in fenced Redis failover, and an opinionated administration baseline.</description>
+    <description>Production-ready Vaadin Flow suite for Java with runtime-neutral core and Redis failover modules, plus Spring Boot adapters and starters.</description>
     <url>https://github.com/huahill/flow-kit</url>
 
     <licenses>

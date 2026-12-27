@@ -9,7 +9,7 @@ description: Use when modifying the FlowKit repository itself, including module 
 
 Use this skill when changing this repository as the FlowKit product. It protects module ownership, starter and BOM semantics, production frontend anchors, and verification.
 
-Do not apply it to a host application that only consumes FlowKit. Consumer guidance, including `using-flowkit` when that plugin is available, is not authority for changing this repository. Do not import JFoundry's multi-runtime, messaging, or framework-maintenance rules here. Spring Boot is the only runtime and Vaadin Flow is the only UI model.
+Do not apply it to a host application that only consumes FlowKit. Consumer guidance, including `using-flowkit` when that plugin is available, is not authority for changing this repository. Spring Boot is the currently provided runtime adapter under `flowkit-runtime/flowkit-spring`, while `flowkit-core/*` and `flowkit-integrations/*` stay runtime-neutral; Vaadin Flow is the UI model.
 
 `AGENTS.md` owns commit messages, theme governance, and product composition. Do not restate or weaken those rules here.
 

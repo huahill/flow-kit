@@ -2,12 +2,14 @@
 
 English | [简体中文](README.zh-CN.md)
 
-**Production-ready Spring Boot + Vaadin Flow suite: shared runtime, optional Redis fenced failover, and a batteries-included admin starter.**
+**Production-ready Vaadin Flow suite for Java: runtime-neutral core, optional Redis fenced failover, and a batteries-included admin suite (Spring Boot starters available today).**
 
-FlowKit provides modular Spring Boot starters for building both **business frontends**
-and **administration consoles** in Java with [Vaadin Flow](https://vaadin.com/docs/latest/flow).
+FlowKit provides modular, runtime-neutral core and integration libraries along with
+Spring Boot starters for building both **business frontends** and **administration
+consoles** in Java with [Vaadin Flow](https://vaadin.com/docs/latest/flow).
 Every capability is layered so standalone frontends, single-replica admin consoles,
-and coexisting multi-replica deployments import only the modules they need.
+and coexisting multi-replica deployments import only the modules they need, while
+the core and failover layers remain free of Spring dependencies for future runtimes.
 
 ## Why FlowKit?
 
@@ -16,7 +18,7 @@ console or a user-facing business UI embedded in an existing portal—consistent
 hits the same infrastructure gaps:
 
 - **Shared production runtime**: reverse-proxy public path prefix rewriting (for
-  example `/rdc-ci/admin/*` forwarded as `/admin/*`), Spring Boot AOT support for
+  example `/my-app/admin/*` forwarded as `/admin/*`), Spring Boot AOT support for
   standalone `@Route` views with constructor injection, and `transient` Spring
   bean re-resolution after failover.
 - **Multi-replica high availability**: sticky-session-free Kubernetes deployments

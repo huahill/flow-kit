@@ -90,7 +90,7 @@ environment the prefix is frozen: changing it later makes
 | Property | Default | Purpose |
 | --- | --- | --- |
 | `flowkit.web.public-path-prefix.enabled` | `true` | Master toggle. Rewriting remains inert until `path` or `header-name` resolves to a non-empty prefix. |
-| `flowkit.web.public-path-prefix.path` | `""` | Public path prefix stripped by a reverse proxy (for example `/rdc-ci`). |
+| `flowkit.web.public-path-prefix.path` | `""` | Public path prefix stripped by a reverse proxy (for example `/my-app`). |
 | `flowkit.web.public-path-prefix.header-name` | `""` | Optional trusted forwarded prefix header (for example `X-Forwarded-Prefix`). |
 | `flowkit.web.public-path-prefix.rewrite-redirects` | `true` | Rewrites same-host and root-relative `Location` headers. |
 | `flowkit.web.public-path-prefix.rewrite-cookies` | `true` | Rewrites root-scoped (`Path=/`) `Set-Cookie` headers and cookies. |

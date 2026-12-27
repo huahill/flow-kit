@@ -23,10 +23,10 @@ class SessionScopeMatchersTest {
         props.getAdmin().setPathPatterns(ADMIN_PATTERNS);
         props.getFrontend().setPathPatterns(FRONTEND_PATTERNS);
 
-        SessionScopeMatcher coexistMatcher = SessionScopeMatchers.fromConfig(props, "/rdc-ci");
+        SessionScopeMatcher coexistMatcher = SessionScopeMatchers.fromConfig(props, "/portal");
 
         var frontInit = new MockHttpServletRequest("GET", "/admin/");
-        frontInit.setQueryString("v-r=init&location=projects/47341/environments");
+        frontInit.setQueryString("v-r=init&location=projects/1001/environments");
         assertThat(coexistMatcher.match(frontInit, "/admin/"))
                 .isPresent()
                 .get()
@@ -37,7 +37,7 @@ class SessionScopeMatchersTest {
                 });
 
         var encodedFrontInit = new MockHttpServletRequest("GET", "/admin");
-        encodedFrontInit.setQueryString("v-r=init&location=projects%2F47341%2Fenvironments%3Ftab%3Dci");
+        encodedFrontInit.setQueryString("v-r=init&location=projects%2F1001%2Fenvironments%3Ftab%3Dci");
         assertThat(coexistMatcher.match(encodedFrontInit, "/admin"))
                 .isPresent()
                 .get()
@@ -54,7 +54,7 @@ class SessionScopeMatchersTest {
 
         // FRONTEND_ONLY mode matches frontend v-r=init and leaves admin v-r=init untouched
         props.setMode(Mode.FRONTEND_ONLY);
-        SessionScopeMatcher frontendOnlyMatcher = SessionScopeMatchers.fromConfig(props, "/rdc-ci");
+        SessionScopeMatcher frontendOnlyMatcher = SessionScopeMatchers.fromConfig(props, "/portal");
 
         assertThat(frontendOnlyMatcher.match(frontInit, "/admin/"))
                 .isPresent()
@@ -72,7 +72,7 @@ class SessionScopeMatchersTest {
         props.setMode(Mode.COEXIST);
         props.getAdmin().setPathPatterns(ADMIN_PATTERNS);
         props.getFrontend().setPathPatterns(FRONTEND_PATTERNS);
-        SessionScopeMatcher matcher = SessionScopeMatchers.fromConfig(props, "/rdc-ci/");
+        SessionScopeMatcher matcher = SessionScopeMatchers.fromConfig(props, "/portal/");
 
         Cookie[] bothCookies = {
                 new Cookie("FLOWKIT_ADMIN_SID", "fka.admin-1"),
@@ -81,7 +81,7 @@ class SessionScopeMatchersTest {
 
         var adminUidl = new MockHttpServletRequest("POST", "/admin/");
         adminUidl.setQueryString("v-r=uidl&v-uiId=0");
-        adminUidl.addHeader("Referer", "https://devcloud.example/rdc-ci/admin/users");
+        adminUidl.addHeader("Referer", "https://portal.example/portal/admin/users");
         adminUidl.setCookies(bothCookies);
         assertThat(matcher.match(adminUidl, "/admin/"))
                 .isPresent()
@@ -93,7 +93,7 @@ class SessionScopeMatchersTest {
 
         var frontUidl = new MockHttpServletRequest("POST", "/admin/");
         frontUidl.setQueryString("v-r=uidl&v-uiId=1");
-        frontUidl.addHeader("Referer", "https://devcloud.example/rdc-ci/admin/projects/47341/environments");
+        frontUidl.addHeader("Referer", "https://portal.example/portal/admin/projects/1001/environments");
         frontUidl.setCookies(bothCookies);
         assertThat(matcher.match(frontUidl, "/admin/"))
                 .isPresent()
@@ -105,7 +105,7 @@ class SessionScopeMatchersTest {
 
         // FRONTEND_ONLY mode ignores admin UIDL callbacks whose stripped Referer is /admin/users
         props.setMode(Mode.FRONTEND_ONLY);
-        SessionScopeMatcher frontOnly = SessionScopeMatchers.fromConfig(props, "/rdc-ci");
+        SessionScopeMatcher frontOnly = SessionScopeMatchers.fromConfig(props, "/portal");
         assertThat(frontOnly.match(adminUidl, "/admin/")).isEmpty();
         assertThat(frontOnly.match(frontUidl, "/admin/"))
                 .isPresent()
@@ -120,7 +120,7 @@ class SessionScopeMatchersTest {
         props.setMode(Mode.COEXIST);
         props.getAdmin().setPathPatterns(ADMIN_PATTERNS);
         props.getFrontend().setPathPatterns(FRONTEND_PATTERNS);
-        SessionScopeMatcher preferFrontend = SessionScopeMatchers.fromConfig(props, "/rdc-ci");
+        SessionScopeMatcher preferFrontend = SessionScopeMatchers.fromConfig(props, "/portal");
 
         Cookie adminCookie = new Cookie("FLOWKIT_ADMIN_SID", "fka.admin-1");
         Cookie frontCookie = new Cookie("FLOWKIT_FRONT_SID", "fkf.front-1");
@@ -159,7 +159,7 @@ class SessionScopeMatchersTest {
 
         // Policy toggle off -> falls back to adminScope when both cookies present and no Referer
         props.setPreferFrontendOnNoRefererCallback(false);
-        SessionScopeMatcher preferAdmin = SessionScopeMatchers.fromConfig(props, "/rdc-ci");
+        SessionScopeMatcher preferAdmin = SessionScopeMatchers.fromConfig(props, "/portal");
         assertThat(preferAdmin.match(noRefererBoth, "/admin/"))
                 .isPresent()
                 .get()

@@ -7,9 +7,12 @@ English | [简体中文](../zh-CN/architecture.md)
 ## Scope
 
 FlowKit is a production-oriented baseline for Java internal
-applications. Release 1 supports Java 25, Spring Boot 4.x, Vaadin Flow 25.x,
-PostgreSQL, and Flyway SQL migrations. Spring Boot is the only runtime and
-Vaadin Flow is the only UI programming model.
+applications. Release 1 supports Java 25, Vaadin Flow 25.x, PostgreSQL, and
+Flyway SQL migrations, with Spring Boot 4.x provided as the first runtime
+adapter under `flowkit-runtime/flowkit-spring`. Vaadin Flow is the UI
+programming model, while the core (`flowkit-core/*`) and integration
+(`flowkit-integrations/*`) modules remain runtime-neutral so additional
+runtimes can be adapted cleanly.
 
 The reusable core remains independent of Spring, JPA, Flyway, and application
 business types. The `flowkit-admin` default administration module composes the Spring
@@ -125,5 +128,7 @@ assign roles, synchronize groups, or expose provider tokens to Flow modules.
 FlowKit records audit outcomes for authentication and administration,
 propagates correlation IDs, and maps HTTP failures to RFC 9457 Problem Details.
 Deferred areas include multi-tenancy, data-scope authorization, SAML/LDAP/MFA,
-SCIM, non-Spring runtimes, a workflow engine, low-code UI construction, and
-runtime loading of arbitrary views.
+SCIM, a workflow engine, low-code UI construction, and
+runtime loading of arbitrary views. Additional runtime adapters beyond Spring
+Boot can be added under `flowkit-runtime/` when needed without changing core or
+integration modules.

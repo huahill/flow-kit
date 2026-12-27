@@ -15,7 +15,7 @@ public class PublicPathPrefixProperties {
     /** Master switch. Even when true, rewriting stays inert until a prefix path or header is configured. */
     private boolean enabled = true;
 
-    /** Static public path prefix stripped by the reverse proxy, for example {@code /app} or {@code /rdc-ci}. */
+    /** Static public path prefix stripped by the reverse proxy, for example {@code /app} or {@code /portal}. */
     private String path = "";
 
     /** Optional trusted request header carrying the stripped public prefix, for example {@code X-Forwarded-Prefix}. */

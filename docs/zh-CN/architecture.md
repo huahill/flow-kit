@@ -7,8 +7,9 @@ FlowKit 的发布坐标为 `io.github.huahill:flowkit-admin-spring-boot-starter`
 ## 范围
 
 FlowKit 是面向 Java 内部业务应用的生产级基线。第 1 版支持 Java 25、
-Spring Boot 4.x、Vaadin Flow 25.x、PostgreSQL 和 Flyway SQL 迁移。Spring Boot 是唯一
-运行时，Vaadin Flow 是唯一 UI 编程模型。
+Vaadin Flow 25.x、PostgreSQL 和 Flyway SQL 迁移，当前在 `flowkit-runtime/flowkit-spring`
+提供 Spring Boot 4.x 作为首个运行时适配层。Vaadin Flow 是 UI 编程模型，而核心层
+（`flowkit-core/*`）与三方集成层（`flowkit-integrations/*`）保持运行时无关，便于后续平滑扩展其他运行时。
 
 可复用核心不依赖 Spring、JPA、Flyway 或应用业务类型。`flowkit-admin` 默认管理模块将 Spring 适配器
 组合为可直接使用的默认体验；使用方拥有自己的业务领域和部署配置。
@@ -100,5 +101,6 @@ Flyway 在 JPA 适配器可用前运行。本地密码登录是基线；OIDC 是
 模块公开提供商 token。
 
 FlowKit 会为认证和系统管理记录审计结果、传播关联 ID，并将 HTTP 失败映射为 RFC 9457
-Problem Details。多租户、数据范围授权、SAML/LDAP/MFA、SCIM、非 Spring 运行时、工作流
-引擎、低代码 UI 构建和任意 View 的运行时加载均不在当前范围内。
+Problem Details。多租户、数据范围授权、SAML/LDAP/MFA、SCIM、工作流
+引擎、低代码 UI 构建和任意 View 的运行时加载均不在当前范围内；除 Spring Boot 外的其他
+运行时适配层后续可按需在 `flowkit-runtime/` 下独立扩展，无需改动核心与集成模块。
