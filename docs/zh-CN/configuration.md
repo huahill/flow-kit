@@ -79,7 +79,7 @@ spring:
 | 属性 | 默认值 | 用途 |
 | --- | --- | --- |
 | `flowkit.web.public-path-prefix.enabled` | `true` | 总开关。默认未配置 `path` 与 `header-name` 时不生效。 |
-| `flowkit.web.public-path-prefix.path` | `""` | 反向代理/网关裁剪的对外路径前缀（例如 `/rdc-ci`）。 |
+| `flowkit.web.public-path-prefix.path` | `""` | 反向代理/网关裁剪的对外路径前缀（例如 `/my-app`）。 |
 | `flowkit.web.public-path-prefix.header-name` | `""` | 可选的可信前缀请求头名称（例如 `X-Forwarded-Prefix`）。 |
 | `flowkit.web.public-path-prefix.rewrite-redirects` | `true` | 是否改写同主机与根相对 `Location` 重定向头。 |
 | `flowkit.web.public-path-prefix.rewrite-cookies` | `true` | 是否改写根路径（`Path=/`）的 `Set-Cookie` 与 Cookie 路径。 |

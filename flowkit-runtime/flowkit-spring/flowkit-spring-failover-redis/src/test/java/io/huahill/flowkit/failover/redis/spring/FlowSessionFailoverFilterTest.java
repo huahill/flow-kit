@@ -104,13 +104,13 @@ class FlowSessionFailoverFilterTest {
         });
         assertThat(seenAllB.get()).isEqualTo("projects-42");
 
-        // 2. Shared /admin/ servlet root + /rdc-ci gateway prefix + foreign JSESSIONID + no-referrer embedded frontend
+        // 2. Shared /admin/ servlet root + /portal gateway prefix + foreign JSESSIONID + no-referrer embedded frontend
         var coexistProps = baseProperties("v1");
         coexistProps.setMode(Mode.COEXIST);
         coexistProps.getAdmin().setPathPatterns(List.of("/admin", "/admin/**"));
         coexistProps.getFrontend().setPathPatterns(List.of("/admin/projects/*/environments"));
-        var nodeA = newFilter(coexistProps, repoNodeA, "/rdc-ci");
-        var nodeB = newFilter(coexistProps, repoNodeB, "/rdc-ci");
+        var nodeA = newFilter(coexistProps, repoNodeA, "/portal");
+        var nodeB = newFilter(coexistProps, repoNodeB, "/portal");
 
         // Admin opens /admin/users while browser already carries foreign JSESSIONID=NATIVE123
         var adminReq = new MockHttpServletRequest("GET", "/admin/users");
@@ -121,9 +121,9 @@ class FlowSessionFailoverFilterTest {
         assertThat(adminRes.getHeader("Set-Cookie")).startsWith("FLOWKIT_ADMIN_SID=fka.");
         String adminSid = extractCookieValue(adminRes.getHeader("Set-Cookie"));
 
-        // Frontend boots via Vaadin 25 GET /admin/?v-r=init&location=projects/47341/environments with foreign JSESSIONID + admin cookie
+        // Frontend boots via Vaadin 25 GET /admin/?v-r=init&location=projects/1001/environments with foreign JSESSIONID + admin cookie
         var frontInitReq = new MockHttpServletRequest("GET", "/admin/");
-        frontInitReq.setQueryString("v-r=init&location=projects/47341/environments");
+        frontInitReq.setQueryString("v-r=init&location=projects/1001/environments");
         frontInitReq.setCookies(
                 new Cookie("JSESSIONID", "NATIVE123"),
                 new Cookie("FLOWKIT_ADMIN_SID", adminSid),
@@ -132,7 +132,7 @@ class FlowSessionFailoverFilterTest {
         nodeA.doFilter(frontInitReq, frontInitRes, (req, res) -> {
             HttpSession s = ((HttpServletRequest) req).getSession(true);
             assertThat(s.getAttribute("principal")).isNull();
-            s.setAttribute("projectId", "47341");
+            s.setAttribute("projectId", "1001");
         });
         assertThat(frontInitRes.getHeader("Set-Cookie")).startsWith("FLOWKIT_FRONT_SID=fkf.");
         String frontSid = extractCookieValue(frontInitRes.getHeader("Set-Cookie"));
@@ -143,10 +143,10 @@ class FlowSessionFailoverFilterTest {
                 new Cookie("FLOWKIT_FRONT_SID", frontSid)
         };
 
-        // Admin UIDL callback on Node B with /rdc-ci-prefixed Referer resolves to Admin session
+        // Admin UIDL callback on Node B with /portal-prefixed Referer resolves to Admin session
         var adminUidlB = new MockHttpServletRequest("POST", "/admin/");
         adminUidlB.setQueryString("v-r=uidl&v-uiId=0");
-        adminUidlB.addHeader("Referer", "https://devcloud.example/rdc-ci/admin/users");
+        adminUidlB.addHeader("Referer", "https://portal.example/portal/admin/users");
         adminUidlB.setCookies(browserJar);
         var adminSeenB = new AtomicReference<Object>();
         nodeB.doFilter(adminUidlB, new MockHttpServletResponse(), (req, res) -> {
@@ -164,7 +164,7 @@ class FlowSessionFailoverFilterTest {
             HttpSession s = ((HttpServletRequest) req).getSession(false);
             frontSeenB.set(s == null ? null : s.getAttribute("projectId"));
         });
-        assertThat(frontSeenB.get()).isEqualTo("47341");
+        assertThat(frontSeenB.get()).isEqualTo("1001");
     }
 
     @Test
@@ -350,8 +350,8 @@ class FlowSessionFailoverFilterTest {
         props.setMode(Mode.COEXIST);
         props.getFrontend().setPathPatterns(List.of("/admin/projects/*/environments"));
 
-        var nodeA = newFilter(props, repoNodeA, "/rdc-ci");
-        var nodeB = newFilter(props, repoNodeB, "/rdc-ci");
+        var nodeA = newFilter(props, repoNodeA, "/portal");
+        var nodeB = newFilter(props, repoNodeB, "/portal");
 
         // Step 1: Node A initiates OIDC login at /oauth2/authorization/identity -> stored in admin Redis scope
         var startReq = new MockHttpServletRequest("GET", "/oauth2/authorization/identity");

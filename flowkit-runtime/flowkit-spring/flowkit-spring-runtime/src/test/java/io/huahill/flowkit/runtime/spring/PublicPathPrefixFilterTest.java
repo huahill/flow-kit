@@ -34,10 +34,10 @@ class PublicPathPrefixFilterTest {
 
         new PublicPathPrefixFilter("").doFilter(request, response, (req, res) -> {
             assertThat(res).isSameAs(response);
-            ((HttpServletResponse) res).sendRedirect("http://ci.example/login");
+            ((HttpServletResponse) res).sendRedirect("http://portal.example/login");
         });
 
-        assertThat(response.getRedirectedUrl()).isEqualTo("http://ci.example/login");
+        assertThat(response.getRedirectedUrl()).isEqualTo("http://portal.example/login");
     }
 
     @Test
@@ -45,7 +45,7 @@ class PublicPathPrefixFilterTest {
         MockHttpServletRequest request = requestForPublicHost();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        new PublicPathPrefixFilter(false, "/rdc-ci", "", true, true).doFilter(request, response, (req, res) -> {
+        new PublicPathPrefixFilter(false, "/portal", "", true, true).doFilter(request, response, (req, res) -> {
             assertThat(res).isSameAs(response);
             ((HttpServletResponse) res).sendRedirect("/login");
         });
@@ -55,24 +55,24 @@ class PublicPathPrefixFilterTest {
 
     @Test
     void turnsSameHostAbsoluteRedirectIntoPrefixedPath() throws Exception {
-        MockHttpServletResponse response = redirect("http://ci.example/login");
+        MockHttpServletResponse response = redirect("http://portal.example/login");
 
         assertThat(response.getStatus()).isEqualTo(302);
-        assertThat(response.getHeader("Location")).isEqualTo("/rdc-ci/login");
+        assertThat(response.getHeader("Location")).isEqualTo("/portal/login");
     }
 
     @Test
     void prefixesRootRelativeLocationAndKeepsQueryAndFragment() throws Exception {
         MockHttpServletResponse response = redirect("/login?error#section");
 
-        assertThat(response.getHeader("Location")).isEqualTo("/rdc-ci/login?error#section");
+        assertThat(response.getHeader("Location")).isEqualTo("/portal/login?error#section");
     }
 
     @Test
     void doesNotDoublePrefixLocationThatAlreadyHasPublicPrefix() throws Exception {
-        MockHttpServletResponse response = redirect("http://ci.example/rdc-ci/login");
+        MockHttpServletResponse response = redirect("http://portal.example/portal/login");
 
-        assertThat(response.getHeader("Location")).isEqualTo("/rdc-ci/login");
+        assertThat(response.getHeader("Location")).isEqualTo("/portal/login");
     }
 
     @Test
@@ -80,8 +80,8 @@ class PublicPathPrefixFilterTest {
         String identityProvider = "https://idp.example/oauth2/authorize?client_id=flowkit";
         assertThat(redirect(identityProvider).getHeader("Location")).isEqualTo(identityProvider);
         assertThat(redirect("login").getHeader("Location")).isEqualTo("login");
-        assertThat(redirect("http://ci.example:8080/login").getHeader("Location"))
-                .isEqualTo("http://ci.example:8080/login");
+        assertThat(redirect("http://portal.example:8080/login").getHeader("Location"))
+                .isEqualTo("http://portal.example:8080/login");
     }
 
     @Test
@@ -89,7 +89,7 @@ class PublicPathPrefixFilterTest {
         MockHttpServletRequest request = requestForPublicHost();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        new PublicPathPrefixFilter("/rdc-ci/").doFilter(request, response, (req, res) -> {
+        new PublicPathPrefixFilter("/portal/").doFilter(request, response, (req, res) -> {
             HttpServletResponse http = (HttpServletResponse) res;
             http.addHeader("Set-Cookie", "JSESSIONID=abc; Path=/; HttpOnly");
             http.addHeader("Set-Cookie", "OTHER=1; Path=/vaadin; HttpOnly");
@@ -99,9 +99,9 @@ class PublicPathPrefixFilterTest {
         });
 
         assertThat(response.getHeaders("Set-Cookie")).contains(
-                "JSESSIONID=abc; Path=/rdc-ci; HttpOnly",
+                "JSESSIONID=abc; Path=/portal; HttpOnly",
                 "OTHER=1; Path=/vaadin; HttpOnly");
-        assertThat(response.getCookie("SESSION").getPath()).isEqualTo("/rdc-ci");
+        assertThat(response.getCookie("SESSION").getPath()).isEqualTo("/portal");
     }
 
     @Test
@@ -125,10 +125,10 @@ class PublicPathPrefixFilterTest {
 
     @Test
     void normalizesAndValidatesPrefix() {
-        assertThat(PublicPathPrefixFilter.normalize("rdc-ci")).isEqualTo("/rdc-ci");
-        assertThat(PublicPathPrefixFilter.normalize("  /rdc-ci/ ")).isEqualTo("/rdc-ci");
+        assertThat(PublicPathPrefixFilter.normalize("portal")).isEqualTo("/portal");
+        assertThat(PublicPathPrefixFilter.normalize("  /portal/ ")).isEqualTo("/portal");
         assertThat(PublicPathPrefixFilter.normalize(null)).isEmpty();
-        assertThatThrownBy(() -> PublicPathPrefixFilter.normalize("https://example/rdc-ci"))
+        assertThatThrownBy(() -> PublicPathPrefixFilter.normalize("https://example/portal"))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> PublicPathPrefixFilter.normalize("/"))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -139,7 +139,7 @@ class PublicPathPrefixFilterTest {
     @Test
     void autoConfiguresOutsideSpringSecurityAndScopesContainerSessionCookie() throws Exception {
         contextRunner
-                .withPropertyValues("flowkit.web.public-path-prefix.path=/rdc-ci")
+                .withPropertyValues("flowkit.web.public-path-prefix.path=/portal")
                 .run(context -> {
                     @SuppressWarnings("unchecked")
                     FilterRegistrationBean<PublicPathPrefixFilter> registration =
@@ -153,7 +153,7 @@ class PublicPathPrefixFilterTest {
                     SessionCookieConfig cookieConfig = mock(SessionCookieConfig.class);
                     when(servletContext.getSessionCookieConfig()).thenReturn(cookieConfig);
                     initializer.onStartup(servletContext);
-                    verify(cookieConfig).setPath("/rdc-ci");
+                    verify(cookieConfig).setPath("/portal");
                 });
 
         contextRunner.run(context -> {
@@ -168,7 +168,7 @@ class PublicPathPrefixFilterTest {
     private static MockHttpServletResponse redirect(String location) throws ServletException, IOException {
         MockHttpServletRequest request = requestForPublicHost();
         MockHttpServletResponse response = new MockHttpServletResponse();
-        new PublicPathPrefixFilter("rdc-ci").doFilter(request, response,
+        new PublicPathPrefixFilter("portal").doFilter(request, response,
                 (req, res) -> ((HttpServletResponse) res).sendRedirect(location));
         return response;
     }
@@ -176,7 +176,7 @@ class PublicPathPrefixFilterTest {
     private static MockHttpServletRequest requestForPublicHost() {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/");
         request.setScheme("http");
-        request.setServerName("ci.example");
+        request.setServerName("portal.example");
         request.setServerPort(80);
         return request;
     }

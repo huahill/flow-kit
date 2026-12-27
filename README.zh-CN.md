@@ -2,18 +2,19 @@
 
 简体中文 | [English](README.md)
 
-**面向 Spring Boot 与 Vaadin Flow 的生产级应用套件：前后台共用运行时底座、可选 Redis 围栏多副本接管与开箱即用管理后台。**
+**面向 Vaadin Flow 的生产级 Java 应用套件：运行时无关核心底座、可选 Redis 围栏多副本接管与开箱即用管理后台（当前提供 Spring Boot 适配）。**
 
-FlowKit 提供模块化、按需组合的 Spring Boot Starter，帮助团队用 Java 和
-[Vaadin Flow](https://vaadin.com/docs/latest/flow) 同时构建**业务前台 UI** 与
-**企业级管理后台**。纯前台、单副本后台与前后台共存的多副本部署都只引入自己需要的依赖。
+FlowKit 提供运行时无关的核心与三方集成模块，并配套模块化、按需组合的 Spring Boot Starter，
+帮助团队用 Java 和 [Vaadin Flow](https://vaadin.com/docs/latest/flow) 同时构建**业务前台 UI** 与
+**企业级管理后台**。纯前台、单副本后台与前后台共存的多副本部署都只引入自己需要的依赖；核心层与
+故障接管层零 Spring 依赖，可按需扩展其他 Java 运行时。
 
 ## 为什么做 FlowKit
 
 在生产环境落地 Vaadin Flow 应用（无论是内部管理控制台，还是嵌入现有门户的业务前台），
 往往都会重复撞上同一批基础能力缺口：
 
-- **前后台共享的生产运行底座**：反向代理裁剪路径前缀改写（例如外网 `/rdc-ci/admin/*`
+- **前后台共享的生产运行底座**：反向代理裁剪路径前缀改写（例如外网 `/my-app/admin/*`
   转发给后端 `/admin/*`）、Spring Boot AOT 下带构造参数的独立 `@Route` 原型装配、以及
   故障接管反序列化后的 `transient` Bean 重解析。
 - **多副本无粘性会话高可用**：Kubernetes 多副本部署需要 Lua 原子围栏 Redis 会话接管、

@@ -9,7 +9,7 @@ Spring Security、JPA、Flyway 与 Redis。
 ## 适用场景
 
 - 构建独立或嵌入外部宿主的 Vaadin Flow 业务前台，不需要管理壳层和 IAM 表；
-- 应用部署在会裁剪路径前缀的反向代理或网关后（例如外网 `/rdc-ci/admin/*` 转发给后端 `/admin/*`）；
+- 应用部署在会裁剪路径前缀的反向代理或网关后（例如外网 `/my-app/admin/*` 转发给后端 `/admin/*`）；
 - 开启 Spring Boot AOT 构建，且存在带构造参数注入的独立 `@Route` 视图；
 - 使用 `flowkit-admin-spring-boot-starter`（已传递包含该底座，无需重复引入）。
 
@@ -36,7 +36,7 @@ Spring Security、JPA、Flyway 与 Redis。
 flowkit:
   web:
     public-path-prefix:
-      path: /rdc-ci
+      path: /my-app
       # 可选：信任网关动态传入的前缀请求头
       # header-name: X-Forwarded-Prefix
 ```

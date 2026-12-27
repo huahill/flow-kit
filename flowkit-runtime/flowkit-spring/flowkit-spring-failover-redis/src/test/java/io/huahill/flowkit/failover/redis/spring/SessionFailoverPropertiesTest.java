@@ -186,7 +186,7 @@ class SessionFailoverPropertiesTest {
         contextRunner
                 .withBean(RedisConnectionFactory.class, () -> mock(RedisConnectionFactory.class))
                 .withPropertyValues(
-                        "flowkit.web.public-path-prefix.path=/rdc-ci",
+                        "flowkit.web.public-path-prefix.path=/portal",
                         "flowkit.session-failover.enabled=true",
                         "flowkit.session-failover.mode=COEXIST",
                         "flowkit.session-failover.admin.path-patterns[0]=/admin",
@@ -202,7 +202,7 @@ class SessionFailoverPropertiesTest {
                     SessionScopeMatcher matcher = context.getBean(SessionScopeMatcher.class);
                     var frontCallback = new MockHttpServletRequest("POST", "/admin/");
                     frontCallback.setQueryString("v-r=uidl&v-uiId=0");
-                    frontCallback.addHeader("Referer", "https://gateway.example/rdc-ci/admin/projects/47341/environments");
+                    frontCallback.addHeader("Referer", "https://gateway.example/portal/admin/projects/1001/environments");
                     assertThat(matcher.match(frontCallback, "/admin/"))
                             .isPresent()
                             .get()
@@ -211,7 +211,7 @@ class SessionFailoverPropertiesTest {
 
                     var adminCallback = new MockHttpServletRequest("POST", "/admin/");
                     adminCallback.setQueryString("v-r=uidl&v-uiId=1");
-                    adminCallback.addHeader("Referer", "https://gateway.example/rdc-ci/admin/users");
+                    adminCallback.addHeader("Referer", "https://gateway.example/portal/admin/users");
                     assertThat(matcher.match(adminCallback, "/admin/"))
                             .isPresent()
                             .get()

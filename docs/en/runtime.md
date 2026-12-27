@@ -12,7 +12,7 @@ Flyway, or Redis.
 - You are building a standalone or host-embedded Vaadin Flow business UI and do
   not want the administration shell or IAM tables.
 - You are deploying any Vaadin Flow application behind a path-stripping reverse
-  proxy or gateway (for example `/rdc-ci/admin/*` forwarded as `/admin/*`).
+  proxy or gateway (for example `/my-app/admin/*` forwarded as `/admin/*`).
 - You enable Spring Boot AOT for standalone `@Route` views with constructor
   injection.
 - You use `flowkit-admin-spring-boot-starter`, which already includes this
@@ -43,7 +43,7 @@ Configure the static prefix (or a trusted forwarded-prefix header) in
 flowkit:
   web:
     public-path-prefix:
-      path: /rdc-ci
+      path: /my-app
       # Optional: trust a gateway header instead of a fixed path
       # header-name: X-Forwarded-Prefix
 ```
