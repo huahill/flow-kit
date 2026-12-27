@@ -49,7 +49,7 @@ class JdbcIamInitializerTest {
         jdbc.update("INSERT INTO flowkit_roles (id, code) VALUES (?, 'administrator')", roleId);
         jdbc.update("INSERT INTO flowkit_user_roles (user_id, role_id) VALUES (?, ?)", userId, roleId);
         String stalePermissionId = UUID.randomUUID().toString();
-        jdbc.update("INSERT INTO flowkit_permissions (id, code, system_managed) VALUES (?, 'rdcci:catalog:read', TRUE)",
+        jdbc.update("INSERT INTO flowkit_permissions (id, code, system_managed) VALUES (?, 'legacy:catalog:read', TRUE)",
                 stalePermissionId);
         jdbc.update("INSERT INTO flowkit_role_permissions (role_id, permission_id) VALUES (?, ?)", roleId, stalePermissionId);
 
@@ -59,7 +59,7 @@ class JdbcIamInitializerTest {
                 "SELECT p.code FROM flowkit_role_permissions rp JOIN flowkit_permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?",
                 String.class, roleId))
                 .contains("environment:catalog:read", "environment:catalog:write")
-                .contains("rdcci:catalog:read");
+                .contains("legacy:catalog:read");
         assertThat(jdbc.queryForObject("SELECT auth_version FROM flowkit_users WHERE id = ?", Long.class, userId))
                 .isEqualTo(1);
 
