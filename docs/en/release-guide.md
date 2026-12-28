@@ -61,6 +61,13 @@ updated compatibility evidence, and both normal and production verification.
 
 ## Release Checklist
 
+Review [Unreleased](../../CHANGELOG.md#unreleased) for consumer impact. For a stable
+release, run `python3 scripts/changelog.py prepare X.Y.Z` once and commit the
+dated changelog with the version update. Prereleases keep the pending entries.
+Preview the tagged notes with `python3 scripts/changelog.py notes vX.Y.Z`, substituting
+the exact tag. The publish workflow checks the notes before deployment and uses
+the same text when updating an existing GitHub Release.
+
 Run this in a clean checkout of the intended release commit and record command
 output, tool versions, image digest, release commit, and tag.
 

@@ -59,6 +59,11 @@ Prefer the current repository over this skill when they disagree, then update th
 - the root `pom.xml`, `flowkit-bom/pom.xml`, and `flowkit-runtime/flowkit-spring/flowkit-admin-spring-boot-starter/pom.xml`
 - `ArchitectureTest`, `AdministrationArchitectureTest`, `StarterDependencyTest`, and `ConsumerBomContractTest`
 
+## Changelog
+
+Record changes that affect host applications in [Unreleased](../../CHANGELOG.md#unreleased).
+Follow the repository changelog policy and the [release checklist](../../docs/en/release-guide.md#release-checklist).
+
 ## Output Discipline
 
 When reporting a product change, include:

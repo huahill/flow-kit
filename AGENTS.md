@@ -54,3 +54,16 @@
 - Use it for module boundaries, Flow patterns, the default shell, Spring adapters, the BOM, the starter, production frontend anchors, and product documentation.
 - Keep this skill separate from host-application guidance. Do not apply it to an application that only consumes FlowKit, and do not use consumer guidance as authority for changing this repository.
 - This file remains the contract for commit messages, theme governance, and product composition. The skill routes placement and verification; it does not replace those rules.
+
+## Changelog
+
+Record notable user-facing changes in English in [CHANGELOG.md](CHANGELOG.md)
+under `Unreleased` in the same change. Use only populated sections in this order:
+`Security`, `Removed`, `Changed`, `Deprecated`, `Fixed`, `Added`. Describe the effect
+on users, mark incompatible entries with **Breaking:** and link substantial
+migration steps. Omit internal work and routine dependency updates unless users
+need to act. Run `python3 scripts/changelog.py check` before submitting.
+
+For stable releases, run `python3 scripts/changelog.py prepare X.Y.Z` once
+before committing the version change. Review `python3 scripts/changelog.py notes vX.Y.Z`
+and include the dated changelog in the release commit.

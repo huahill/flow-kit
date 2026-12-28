@@ -2,6 +2,8 @@
 
 简体中文 | [English](README.md)
 
+[![变更日志](https://img.shields.io/badge/Keep_a_Changelog-2.0.0-E05735)](CHANGELOG.md) [变更日志](CHANGELOG.md)
+
 **面向 Vaadin Flow 的生产级 Java 应用套件：运行时无关核心底座、可选 Redis 围栏多副本接管与开箱即用管理后台（当前提供 Spring Boot 适配）。**
 
 FlowKit 提供运行时无关的核心与三方集成模块，并配套模块化、按需组合的 Spring Boot Starter，
