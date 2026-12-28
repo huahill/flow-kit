@@ -18,6 +18,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7.0.1
 
+      - name: Check changelog and release notes
+        run: |
+          python3 scripts/changelog.py check
+          python3 -B scripts/test_changelog.py
+
       - name: Verify release workflows
         run: bash scripts/verify-release-workflows-test.sh
 

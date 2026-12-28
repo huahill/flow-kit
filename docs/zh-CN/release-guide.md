@@ -46,6 +46,12 @@ FlowKit 的发布坐标为 `io.github.huahill:flowkit-admin-spring-boot-starter`
 
 ## 发布检查清单
 
+核对[未发布变更](../../CHANGELOG.md#unreleased)对使用方的影响。准备稳定版时，执行一次
+`python3 scripts/changelog.py prepare X.Y.Z`，将带日期的变更日志与版本更新一同提交。
+预发布版本保留未发布条目。将 `vX.Y.Z` 替换为实际标签，运行
+`python3 scripts/changelog.py notes vX.Y.Z` 预览发布说明。发布流程会在部署前检查说明，
+更新已有的 GitHub 发布记录时也会使用同一份内容。
+
 在准备发布提交的干净检出中运行。记录命令输出、工具版本、镜像摘要、发布提交和标签。
 
 ### 源码与文档

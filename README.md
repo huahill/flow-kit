@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-CN.md)
 
+[![Changelog](https://img.shields.io/badge/Keep_a_Changelog-2.0.0-E05735)](CHANGELOG.md) [Changelog](CHANGELOG.md)
+
 **Production-ready Vaadin Flow suite for Java: runtime-neutral core, optional Redis fenced failover, and a batteries-included admin suite (Spring Boot starters available today).**
 
 FlowKit provides modular, runtime-neutral core and integration libraries along with

@@ -43,3 +43,5 @@ For a public API, starter dependency, BOM entry, auto-configuration, route regis
 A change to permissions, database migrations, security adapters, or Flow interaction needs a unit, integration, or browser test beside the affected behavior. Run `git diff --check` before committing.
 
 A documentation-only edit to a getting-started, deployment, release, or contribution guide still needs `ConsumerBomContractTest`, because that test locks the BOM and Flow plugin wording in both languages.
+
+For release notes, run `python3 scripts/changelog.py check` and `python3 -B scripts/test_changelog.py`.
