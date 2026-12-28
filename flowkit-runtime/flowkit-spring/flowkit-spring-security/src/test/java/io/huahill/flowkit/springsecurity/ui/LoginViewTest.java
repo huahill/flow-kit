@@ -107,10 +107,10 @@ class LoginViewTest {
 
     @Test
     void usesTheProductNameAsTheLocalLoginHeading() {
-        var view = loginView(new OidcLoginAvailability(false, "oidc"), true, brand("  RDC CI  "));
+        var view = loginView(new OidcLoginAvailability(false, "oidc"), true, brand("  Inventory Operations  "));
 
         assertThat(view.getPageTitle()).isEqualTo("Sign in");
-        assertThat(loginI18n(view)).contains("RDC CI").doesNotContain("  RDC CI  ");
+        assertThat(loginI18n(view)).contains("Inventory Operations").doesNotContain("  Inventory Operations  ");
         assertThat(view.getChildren()).noneMatch(H1.class::isInstance);
     }
 
@@ -123,11 +123,11 @@ class LoginViewTest {
 
     @Test
     void showsTheProductNameWhenOnlyExternalLoginIsAvailable() {
-        var view = loginView(new OidcLoginAvailability(true, "identity"), false, brand("RDC CI"));
+        var view = loginView(new OidcLoginAvailability(true, "identity"), false, brand("Inventory Operations"));
 
         assertThat(view.getChildren()).noneMatch(LoginOverlay.class::isInstance);
         assertThat(view.getChildren().filter(H1.class::isInstance).map(H1.class::cast).findFirst().orElseThrow().getText())
-                .isEqualTo("RDC CI");
+                .isEqualTo("Inventory Operations");
         var externalEntry = view.getChildren().filter(Anchor.class::isInstance).map(Anchor.class::cast).findFirst().orElseThrow();
         assertThat(externalEntry.getHref()).isEqualTo("oauth2/authorization/identity");
         assertThat(externalEntry.getElement().hasAttribute("router-ignore")).isTrue();

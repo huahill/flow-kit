@@ -8,9 +8,9 @@ class AdminBrandPropertiesTest {
     @Test
     void usesTheConfiguredProductName() {
         var properties = new AdminBrandProperties();
-        properties.setName("  RDC OpenAPI OPS  ");
+        properties.setName("  Inventory Operations  ");
 
-        assertThat(properties.getName()).isEqualTo("RDC OpenAPI OPS");
+        assertThat(properties.getName()).isEqualTo("Inventory Operations");
     }
 
     @Test
