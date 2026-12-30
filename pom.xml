@@ -344,6 +344,10 @@
                             <publishingServerId>central</publishingServerId>
                             <autoPublish>true</autoPublish>
                             <waitUntil>PUBLISHED</waitUntil>
+                            <checksums>required</checksums>
+                            <excludeArtifacts>
+                                <excludeArtifact>flowkit-reference-app</excludeArtifact>
+                            </excludeArtifacts>
                         </configuration>
                     </plugin>
                     <plugin>
