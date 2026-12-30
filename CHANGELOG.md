@@ -8,6 +8,8 @@ See [GitHub Releases](https://github.com/huahill/flow-kit/releases) for earlier 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
 ### Changed
 
 - **Breaking:** VAdmin is now FlowKit. Replace `vadmin-bom` and
@@ -43,5 +45,6 @@ This release uses the VAdmin artifact names.
 - The Docker build includes the atomic operations library required by Node.js
   during the Vaadin frontend build.
 
-[Unreleased]: https://github.com/huahill/flow-kit/compare/v0.6.1...main
+[Unreleased]: https://github.com/huahill/flow-kit/compare/v0.7.0...main
+[0.7.0]: https://github.com/huahill/flow-kit/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/huahill/flow-kit/compare/v0.6.0...v0.6.1
