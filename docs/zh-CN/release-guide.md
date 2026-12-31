@@ -96,26 +96,30 @@ Central `deploy`。生成的发布树不会提交，也不会打标签。
 推荐的发布路径是推送不带预发布后缀的 annotated 稳定标签 `vX.Y.Z`。该推送会运行
 `Dispatch stable release`。这个分发工作流没有 Central 凭据或签名密钥。它确认标签为
 annotated，且提交可从 `main` 到达后，在 `main` 上启动受信任的 `Publish Release`，并传入
-这个精确的 `release_tag`。发布 job 绑定到 `vadmin` Environment，因此该环境中的 secrets
+这个精确的 `release_tag`。发布 job 绑定到 `flow-kit` Environment，因此该环境中的 secrets
 和仓库级 secrets 均可用；上传 Maven Central 之前，由维护者批准该环境。`Publish Release`
 拒绝工作流引用不是 `refs/heads/main` 的运行：它始终使用已审查的工作流定义，再检出不可变
 标签作为源码。
 
 像 `v0.5.0-RC1` 这样的预发布标签不会启动分发工作流。预发布和失败重试仍从 Actions 页面、
 以 `main` 为工作流引用手动运行 `Publish Release`，并填写精确的 `release_tag`。该次运行
-同样需要批准 `vadmin` Environment。
+同样需要批准 `flow-kit` Environment。
 
 首次发布前，配置以下受保护的值，绝不可提交它们：
 
-- `MAVEN_CENTRAL_USERNAME` 和 `MAVEN_CENTRAL_PASSWORD`：Maven Central Portal 发布凭据，
-  SNAPSHOT 发布也使用这两个凭据。
+- `MAVEN_CENTRAL_USERNAME` 和 `MAVEN_CENTRAL_PASSWORD`：Maven Central Portal 发布凭据。
+- `GITLAB_DEPLOY_TOKEN`：GitLab 群组级 Deploy Token（需具备 `read_package_registry` 和
+  `write_package_registry` 权限），用于向 `huahill` GitLab 软件包库发布正式版和快照。
 - `GPG_PRIVATE_KEY`：ASCII-armored 格式的私有签名密钥。
 - `GPG_PASSPHRASE`：私钥口令。
 
 在 `Verify` 工作流成功后，从已验证的发布提交创建并推送 annotated `vX.Y.Z` 标签。稳定标签会按
 上文自动开始发布。工作流会校验标签为 annotated、工作树干净、提交可从
-`main` 到达，且与根 Maven 版本一致。它先用 Maven 4 Wrapper 签名并验证完整 reactor。如果
-Central 上还没有该 starter，就下载 Apache Maven 3.9.16，从标签源码生成一次性发布树并部署。
+`main` 到达，且与根 Maven 版本一致。它先用 Maven 4 Wrapper 签名并验证完整 reactor，下载
+Apache Maven 3.9.16 并从标签源码生成一次性发布树，先发布到 GitLab 软件包库
+（`https://gitlab.com/api/v4/projects/90939488/packages/maven`，并通过公开群组端点
+`https://gitlab.com/api/v4/groups/151749372/-/packages/maven` 验证匿名可用），再在 Central 上还没有该
+starter 时发布到 Maven Central。
 工作流要求 Central Publisher 报告 deployment ID，等待 starter POM 可被公开下载，再通过干净的
 Maven 使用方仓库解析该制品。只有这些检查全部成功后，才会创建或更新 GitHub Release，并以
 annotated 标签 `vX.Y.Z` 作为发布标题，然后上传 Central 发布证据。
@@ -144,37 +148,34 @@ mvn -B -T 1 -Pproduction,release -DskipTests -DskipITs deploy
 该 profile 会等待 Central Portal 发布完成。然后在干净的使用方项目中确认
 `io.github.huahill:flowkit-admin-spring-boot-starter:0.2.0` 可以解析。
 
-## SNAPSHOT 发布
+## SNAPSHOT 与双轨发布
 
-必须先在 Central Portal 中为 `io.github.huahill` 命名空间启用 SNAPSHOT 发布。对于推送到
-`main` 的非文档变更，`Snapshot` GitHub Actions 工作流会自动运行，也可以从 Actions 页面
-手动启动。该工作流使用 `vadmin` Environment，并复用正式发布工作流所用的
-`MAVEN_CENTRAL_USERNAME` 和 `MAVEN_CENTRAL_PASSWORD` secrets。
+对于推送到 `main` 的非文档变更，`Snapshot` GitHub Actions 工作流会自动运行，也可以从 Actions
+页面手动启动。该工作流使用 `flow-kit` Environment 和 `GITLAB_DEPLOY_TOKEN` secret，将
+`*-SNAPSHOT` 制品发布到公开的 `huahill/flow-kit` GitLab 软件包库。正式版发布工作流
+（`Publish Release`）同样会双轨发布到 GitLab 软件包库和 Maven Central。
 
 工作流读取根 Maven 版本，只有版本以 `-SNAPSHOT` 结尾时才会部署。它使用标准 Maven deploy
-生命周期和 Central Portal snapshots 仓库，不启用 `release` profile，也不进行 GPG 签名。
-
-Maven 4 把 server id `central` 绑定到 `https://repo.maven.apache.org`。快照部署因此使用
-单独的 server id `central-snapshots`，并且 settings 里必须声明同 id、指向快照仓库的
-repository。继续复用 `central` 会丢掉凭据，Central 返回 HTTP 401：
+生命周期，不启用 `release` profile，也不进行 GPG 签名，通过 `gitlab-maven` server 条目的
+`Deploy-Token` HTTP 请求头鉴权：
 
 ```bash
-./mvnw -B -ntp -DskipTests deploy \
-  -DaltDeploymentRepository=central-snapshots::https://central.sonatype.com/repository/maven-snapshots/
+./mvnw -B -ntp -DskipTests -DskipITs -Dexec.skip=true deploy \
+  -DaltDeploymentRepository=gitlab-maven::https://gitlab.com/api/v4/projects/90939488/packages/maven
 ```
 
 普通 `Verify` 工作流仍是每次推送到 `main` 时的构建与测试门禁。SNAPSHOT 是可变的开发制品，
 不得替代生产环境使用的正式版本。
 
-使用方必须显式启用 Central Portal snapshots 仓库：
+使用方可匿名免凭据从 `huahill` GitLab 群组级 Maven 端点拉取快照及镜像正式版：
 
 ```xml
 <repositories>
   <repository>
-    <id>central-portal-snapshots</id>
-    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <id>huahill-gitlab</id>
+    <url>https://gitlab.com/api/v4/groups/151749372/-/packages/maven</url>
     <releases>
-      <enabled>false</enabled>
+      <enabled>true</enabled>
     </releases>
     <snapshots>
       <enabled>true</enabled>

@@ -125,7 +125,7 @@ The supported publication path starts by pushing an annotated stable tag,
 which has no Central or signing secrets. The dispatcher checks that the tag is
 annotated and reachable from `main`, then starts the trusted `Publish Release`
 workflow on `main` with that exact `release_tag`. The release job is bound to
-the `vadmin` environment, so that environment's secrets are available in
+the `flow-kit` environment, so that environment's secrets are available in
 addition to repository secrets, and a maintainer approves the environment
 before Maven Central publication. `Publish Release` rejects a run whose
 workflow ref is not `refs/heads/main`: it always uses the reviewed workflow
@@ -133,14 +133,17 @@ definition, then checks out the immutable tag as its source.
 
 A prerelease tag such as `v0.5.0-RC1` does not start the dispatcher. For a
 prerelease, or to retry a publication, run `Publish Release` manually from the
-Actions page on `main` and pass the exact `release_tag`. Approve the `vadmin`
+Actions page on `main` and pass the exact `release_tag`. Approve the `flow-kit`
 environment again for that run.
 
 Before the first publication, configure these protected, never
 source-controlled values:
 
 - `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`: Maven Central Portal
-  publishing credentials. They are also used for SNAPSHOT publication.
+  publishing credentials.
+- `GITLAB_DEPLOY_TOKEN`: GitLab group deploy token (`read_package_registry` and
+  `write_package_registry`) used to publish both releases and snapshots to the
+  `huahill` GitLab Package Registry.
 - `GPG_PRIVATE_KEY`: ASCII-armored private signing key.
 - `GPG_PASSPHRASE`: signing key passphrase.
 
@@ -148,10 +151,12 @@ After a successful `Verify` workflow, create and push an annotated `vX.Y.Z`
 tag from the verified release commit. A stable tag starts publication
 automatically, as described above. The workflow verifies that the tag is
 annotated, clean, reachable from `main`, and matches the root Maven version.
-It signs and verifies the full reactor with the Maven 4 wrapper. When Central
-does not already contain the starter, it downloads Apache Maven 3.9.16, builds
-the disposable publication tree from the tagged source, and deploys that tree.
-It requires the Central Publisher to report a deployment ID, waits until the
+It signs and verifies the full reactor with the Maven 4 wrapper. It builds
+the disposable Maven 3 publication tree from the tagged source, publishes the
+release to the GitLab Package Registry (`https://gitlab.com/api/v4/projects/90939488/packages/maven`,
+verified through the public group endpoint `https://gitlab.com/api/v4/groups/151749372/-/packages/maven`),
+and then publishes to Maven Central when Central does not already contain the
+starter. It requires the Central Publisher to report a deployment ID, waits until the
 starter POM is publicly downloadable, and resolves that artifact from a clean
 Maven consumer repository. Only then does it create or update the GitHub
 Release, using the annotated tag `vX.Y.Z` as the release title, and upload
@@ -189,40 +194,35 @@ clean consumer resolves `io.github.huahill:flowkit-admin-spring-boot-starter:0.2
 
 ## SNAPSHOT Publication
 
-Central Portal must have SNAPSHOT publishing enabled for the
-`io.github.huahill` namespace. The `Snapshot` GitHub Actions workflow runs
-automatically for non-documentation pushes to `main` and can also be started
-manually. It uses the `vadmin` environment and the same
-`MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` secrets as the release
-workflow.
+For non-documentation pushes to `main`, the `Snapshot` GitHub Actions workflow
+runs automatically and can also be started manually. It uses the `flow-kit`
+environment and the `GITLAB_DEPLOY_TOKEN` secret to publish `*-SNAPSHOT`
+artifacts to the public `huahill/flow-kit` GitLab Package Registry.
 
 The workflow reads the root Maven version and deploys only when it ends with
-`-SNAPSHOT`. It uses the standard Maven deploy lifecycle and the Central Portal
-snapshots repository without the release profile or GPG signing.
-
-Maven 4 binds the server id `central` to `https://repo.maven.apache.org`. The
-snapshot deploy therefore uses a separate server id, `central-snapshots`, and
-settings must declare a repository with that same id at the snapshots URL.
-Reusing `central` omits the credentials and Central responds with HTTP 401:
+`-SNAPSHOT`. It uses the standard Maven deploy lifecycle without the release
+profile or GPG signing, authenticating via the `Deploy-Token` HTTP header on
+the `gitlab-maven` server entry:
 
 ```bash
-./mvnw -B -ntp -DskipTests deploy \
-  -DaltDeploymentRepository=central-snapshots::https://central.sonatype.com/repository/maven-snapshots/
+./mvnw -B -ntp -DskipTests -DskipITs -Dexec.skip=true deploy \
+  -DaltDeploymentRepository=gitlab-maven::https://gitlab.com/api/v4/projects/90939488/packages/maven
 ```
 
 The ordinary `Verify` workflow remains the build and test gate for every
 `main` push. SNAPSHOTs are mutable development artifacts and must not be used
 as production release substitutes.
 
-Consumers must explicitly enable the Central Portal snapshots repository:
+Consumers can pull FlowKit snapshots (and GitLab-mirrored releases) anonymously
+without credentials from the `huahill` GitLab group Maven endpoint:
 
 ```xml
 <repositories>
   <repository>
-    <id>central-portal-snapshots</id>
-    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <id>huahill-gitlab</id>
+    <url>https://gitlab.com/api/v4/groups/151749372/-/packages/maven</url>
     <releases>
-      <enabled>false</enabled>
+      <enabled>true</enabled>
     </releases>
     <snapshots>
       <enabled>true</enabled>
