@@ -41,7 +41,7 @@ require_text "${publish}" "release_tag:"
 require_text "${publish}" 'test "${GITHUB_REF}" = "refs/heads/main"'
 require_text "${publish}" 'ref: ${{ inputs.release_tag }}'
 require_text "${publish}" "git merge-base --is-ancestor"
-require_text "${publish}" "environment: vadmin"
+require_text "${publish}" "environment: flow-kit"
 require_text "${publish}" "github.actor == 'github-actions[bot]'"
 require_text "${publish}" 'gh workflow run prepare-snapshot.yml --repo "${GITHUB_REPOSITORY}" --ref main'
 forbid_text "${publish}" "tags:"

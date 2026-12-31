@@ -96,14 +96,14 @@ Central `deploy`。生成的发布树不会提交，也不会打标签。
 推荐的发布路径是推送不带预发布后缀的 annotated 稳定标签 `vX.Y.Z`。该推送会运行
 `Dispatch stable release`。这个分发工作流没有 Central 凭据或签名密钥。它确认标签为
 annotated，且提交可从 `main` 到达后，在 `main` 上启动受信任的 `Publish Release`，并传入
-这个精确的 `release_tag`。发布 job 绑定到 `vadmin` Environment，因此该环境中的 secrets
+这个精确的 `release_tag`。发布 job 绑定到 `flow-kit` Environment，因此该环境中的 secrets
 和仓库级 secrets 均可用；上传 Maven Central 之前，由维护者批准该环境。`Publish Release`
 拒绝工作流引用不是 `refs/heads/main` 的运行：它始终使用已审查的工作流定义，再检出不可变
 标签作为源码。
 
 像 `v0.5.0-RC1` 这样的预发布标签不会启动分发工作流。预发布和失败重试仍从 Actions 页面、
 以 `main` 为工作流引用手动运行 `Publish Release`，并填写精确的 `release_tag`。该次运行
-同样需要批准 `vadmin` Environment。
+同样需要批准 `flow-kit` Environment。
 
 首次发布前，配置以下受保护的值，绝不可提交它们：
 
@@ -151,7 +151,7 @@ mvn -B -T 1 -Pproduction,release -DskipTests -DskipITs deploy
 ## SNAPSHOT 与双轨发布
 
 对于推送到 `main` 的非文档变更，`Snapshot` GitHub Actions 工作流会自动运行，也可以从 Actions
-页面手动启动。该工作流使用 `vadmin` Environment 和 `GITLAB_DEPLOY_TOKEN` secret，将
+页面手动启动。该工作流使用 `flow-kit` Environment 和 `GITLAB_DEPLOY_TOKEN` secret，将
 `*-SNAPSHOT` 制品发布到公开的 `huahill/flow-kit` GitLab 软件包库。正式版发布工作流
 （`Publish Release`）同样会双轨发布到 GitLab 软件包库和 Maven Central。
 

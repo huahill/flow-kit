@@ -125,7 +125,7 @@ The supported publication path starts by pushing an annotated stable tag,
 which has no Central or signing secrets. The dispatcher checks that the tag is
 annotated and reachable from `main`, then starts the trusted `Publish Release`
 workflow on `main` with that exact `release_tag`. The release job is bound to
-the `vadmin` environment, so that environment's secrets are available in
+the `flow-kit` environment, so that environment's secrets are available in
 addition to repository secrets, and a maintainer approves the environment
 before Maven Central publication. `Publish Release` rejects a run whose
 workflow ref is not `refs/heads/main`: it always uses the reviewed workflow
@@ -133,7 +133,7 @@ definition, then checks out the immutable tag as its source.
 
 A prerelease tag such as `v0.5.0-RC1` does not start the dispatcher. For a
 prerelease, or to retry a publication, run `Publish Release` manually from the
-Actions page on `main` and pass the exact `release_tag`. Approve the `vadmin`
+Actions page on `main` and pass the exact `release_tag`. Approve the `flow-kit`
 environment again for that run.
 
 Before the first publication, configure these protected, never
@@ -195,7 +195,7 @@ clean consumer resolves `io.github.huahill:flowkit-admin-spring-boot-starter:0.2
 ## SNAPSHOT Publication
 
 For non-documentation pushes to `main`, the `Snapshot` GitHub Actions workflow
-runs automatically and can also be started manually. It uses the `vadmin`
+runs automatically and can also be started manually. It uses the `flow-kit`
 environment and the `GITLAB_DEPLOY_TOKEN` secret to publish `*-SNAPSHOT`
 artifacts to the public `huahill/flow-kit` GitLab Package Registry.
 
