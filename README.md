@@ -35,7 +35,11 @@ separated starters.
 
 ## Starters and Dependency Combinations
 
-Import `flowkit-bom` and pick only the starters your application needs:
+Stable releases are published to both **Maven Central** and the public `huahill`
+[GitLab Package Registry](https://gitlab.com/groups/huahill/-/packages)
+(`https://gitlab.com/api/v4/groups/151749372/-/packages/maven`, anonymous read
+access; also hosts `-SNAPSHOT` builds). Import `flowkit-bom` and pick only the
+starters your application needs:
 
 | Application shape | Dependencies (aligned via `flowkit-bom`) | Dependency boundary |
 | --- | --- | --- |

@@ -59,6 +59,20 @@ application uses. Consult the guide at the tag you consume for release-specific 
 
 ## 1. Add The Dependency
 
+Stable releases are available on Maven Central and mirrored on the public
+`huahill` GitLab Package Registry (which also hosts `-SNAPSHOT` builds,
+anonymous read access with no credentials required):
+
+```xml
+<!-- Optional for stable releases (on Maven Central); required for SNAPSHOTs or GitLab mirror -->
+<repositories>
+  <repository>
+    <id>huahill-gitlab</id>
+    <url>https://gitlab.com/api/v4/groups/151749372/-/packages/maven</url>
+  </repository>
+</repositories>
+```
+
 Import the BOM, then declare the starter. `${flowkit.version}` is the only
 version a consumer writes. Do not also define `vaadin.version` or import
 `vaadin-bom`.
