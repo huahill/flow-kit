@@ -101,9 +101,10 @@ annotated，且提交可从 `main` 到达后，在 `main` 上启动受信任的 
 拒绝工作流引用不是 `refs/heads/main` 的运行：它始终使用已审查的工作流定义，再检出不可变
 标签作为源码。
 
-像 `v0.5.0-RC1` 这样的预发布标签不会启动分发工作流。预发布和失败重试仍从 Actions 页面、
-以 `main` 为工作流引用手动运行 `Publish Release`，并填写精确的 `release_tag`。该次运行
-同样需要批准 `flow-kit` Environment。
+像 `v0.5.0-RC1` 这样的预发布标签不会启动分发工作流。预发布、失败重试，或在 Maven Central
+配额不可用时仅发布到 GitLab 软件包库，可从 Actions 页面、以 `main` 为工作流引用手动运行
+`Publish Release`，填写精确的 `release_tag`，并按需将 `publish_central` 设为 `false`（默认
+`true`）。该次运行同样需要批准 `flow-kit` Environment。
 
 首次发布前，配置以下受保护的值，绝不可提交它们：
 
