@@ -59,12 +59,11 @@ application uses. Consult the guide at the tag you consume for release-specific 
 
 ## 1. Add The Dependency
 
-Stable releases are available on Maven Central and mirrored on the public
-`huahill` GitLab Package Registry (which also hosts `-SNAPSHOT` builds,
-anonymous read access with no credentials required):
+FlowKit releases (`0.7.0` and newer) and `-SNAPSHOT` builds are hosted on the
+public `huahill` GitLab Package Registry (anonymous read access, no credentials
+required):
 
 ```xml
-<!-- Optional for stable releases (on Maven Central); required for SNAPSHOTs or GitLab mirror -->
 <repositories>
   <repository>
     <id>huahill-gitlab</id>

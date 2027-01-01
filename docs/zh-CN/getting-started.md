@@ -49,12 +49,9 @@ FlowKit 通过 Flyway 管理自己的表结构。如果你的应用已经使用 
 
 ## 1. 添加依赖
 
-正式版本同步发布到 Maven Central 与公开的 `huahill` GitLab 软件包库（支持免登录匿名拉取，同时托管
-`-SNAPSHOT` 快照版本；若本机 `~/.m2/settings.xml` 配了 `<mirrorOf>*</mirrorOf>`，需排除
-`!huahill-gitlab`）：
+FlowKit 正式版本（`0.7.0` 及以上）与 `-SNAPSHOT` 快照托管在公开的 `huahill` GitLab 软件包库（支持免登录匿名拉取，无需凭据；若本机 `~/.m2/settings.xml` 配了 `<mirrorOf>*</mirrorOf>`，请将其调整为 `<mirrorOf>*,!huahill-gitlab</mirrorOf>`）：
 
 ```xml
-<!-- 正式版默认可从 Maven Central 拉取；拉取 SNAPSHOT 或使用 GitLab 镜像时添加 -->
 <repositories>
   <repository>
     <id>huahill-gitlab</id>
