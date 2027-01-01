@@ -132,8 +132,10 @@ workflow ref is not `refs/heads/main`: it always uses the reviewed workflow
 definition, then checks out the immutable tag as its source.
 
 A prerelease tag such as `v0.5.0-RC1` does not start the dispatcher. For a
-prerelease, or to retry a publication, run `Publish Release` manually from the
-Actions page on `main` and pass the exact `release_tag`. Approve the `flow-kit`
+prerelease, to retry a publication, or to opt into Maven Central publication
+(`publish_central: true`, default `false` — GitLab Package Registry is the
+primary channel), run `Publish Release` manually from the Actions page on
+`main` and pass the exact `release_tag`. Approve the `flow-kit`
 environment again for that run.
 
 Before the first publication, configure these protected, never

@@ -29,7 +29,9 @@ FlowKit 将这三层清晰拆分为统一 BOM（`flowkit-bom`）和零多余传�
 
 ## 多 Starter 组合与依赖边界
 
-导入 `flowkit-bom` 后，按应用形态只选择需要的 Starter：
+FlowKit 正式版本（`0.7.0` 及以上）与 `-SNAPSHOT` 快照发布到公开的 `huahill`
+[GitLab 软件包库](https://gitlab.com/groups/huahill/-/packages)
+（`https://gitlab.com/api/v4/groups/151749372/-/packages/maven`，支持免登录匿名拉取，无需配置凭据；若本机 `~/.m2/settings.xml` 配了 `<mirrorOf>*</mirrorOf>`，需排除 `!huahill-gitlab`）。添加仓库并导入 `flowkit-bom` 后，按应用形态只选择需要的 Starter：
 
 | 应用形态 | 依赖组合（统一通过 `flowkit-bom` 对齐） | 依赖边界保证 |
 | --- | --- | --- |

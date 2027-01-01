@@ -49,6 +49,17 @@ FlowKit 通过 Flyway 管理自己的表结构。如果你的应用已经使用 
 
 ## 1. 添加依赖
 
+FlowKit 正式版本（`0.7.0` 及以上）与 `-SNAPSHOT` 快照托管在公开的 `huahill` GitLab 软件包库（支持免登录匿名拉取，无需凭据；若本机 `~/.m2/settings.xml` 配了 `<mirrorOf>*</mirrorOf>`，请将其调整为 `<mirrorOf>*,!huahill-gitlab</mirrorOf>`）：
+
+```xml
+<repositories>
+  <repository>
+    <id>huahill-gitlab</id>
+    <url>https://gitlab.com/api/v4/groups/151749372/-/packages/maven</url>
+  </repository>
+</repositories>
+```
+
 导入 BOM 后再声明 starter。`${flowkit.version}` 是使用方需要写的唯一版本；不要再定义
 `vaadin.version`，也不要自己导入 `vaadin-bom`。
 

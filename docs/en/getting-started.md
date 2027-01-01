@@ -59,6 +59,19 @@ application uses. Consult the guide at the tag you consume for release-specific 
 
 ## 1. Add The Dependency
 
+FlowKit releases (`0.7.0` and newer) and `-SNAPSHOT` builds are hosted on the
+public `huahill` GitLab Package Registry (anonymous read access, no credentials
+required):
+
+```xml
+<repositories>
+  <repository>
+    <id>huahill-gitlab</id>
+    <url>https://gitlab.com/api/v4/groups/151749372/-/packages/maven</url>
+  </repository>
+</repositories>
+```
+
 Import the BOM, then declare the starter. `${flowkit.version}` is the only
 version a consumer writes. Do not also define `vaadin.version` or import
 `vaadin-bom`.
